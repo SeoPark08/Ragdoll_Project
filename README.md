@@ -9,5 +9,7 @@ To run the project, I created a link using netlify for your convinience! [Test i
 
 'npm run dev'
 
+Currently, there's no animation implemented to the kinematic body, but you can see the switch between body types happen in the debug console. 
+
 # Generative AI Disclosure
 I tried to use as minimal generative AI as possible. Of the times I did, it was by asking Google a question and using the AI overview to either find a source or to copy the syntax of their example code. 
