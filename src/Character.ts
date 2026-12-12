@@ -30,7 +30,6 @@ export class Character extends Object3D {
 
     mesh: Group<Object3DEventMap> | null = null;
 
-    private static readonly torsoHeight = 0.55;
 
     private static readonly boneMapping = {
         head: 'head',
@@ -101,8 +100,7 @@ export class Character extends Object3D {
                 const initialSpawn = new Vector3(0, 1, 0)
 
                 traverseAndMapBones(this.mesh);
-                this.rigidBody = new StiffBody(this.world, this.scene, this.loader, this, initialSpawn);
-                // this.ragdoll = new Ragdoll(world, scene, loader, this);
+                this.rigidBody = new StiffBody(this.world, this, initialSpawn);
             },
 
 
@@ -176,7 +174,7 @@ export class Character extends Object3D {
     // Switches the body of the character from stiff body to ragdoll. 
         if (this.mesh && !this.ragdollCreated) {
             const initialSpawn = this.rigidBody.position
-            this.ragdoll = new Ragdoll(this.world, this.scene, this.loader, this, initialSpawn);
+            this.ragdoll = new Ragdoll(this.world, this, initialSpawn);
             this.ragdollCreated = true;
             this.removeBody(this.rigidBody);
             this.rigidBody = null as any;
@@ -188,7 +186,7 @@ export class Character extends Object3D {
     // Switches the body of the character from ragdoll to stiff body. 
         if (this.mesh && !this.stiffBodyCreated) {
             const initialSpawn = this.ragdoll.position
-            this.rigidBody = new StiffBody(this.world, this.scene, this.loader, this, initialSpawn);
+            this.rigidBody = new StiffBody(this.world, this, initialSpawn);
             this.stiffBodyCreated = true;
             this.removeBody(this.ragdoll)
             this.ragdoll = null as any;

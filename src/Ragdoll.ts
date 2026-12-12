@@ -1,14 +1,13 @@
 import RAPIER, { World } from "@dimforge/rapier3d-compat";
-import { Group, Mesh, MeshNormalMaterial, MeshStandardMaterial, Object3D, Object3DEventMap, Quaternion, Scene, Vector3 } from "three";
-import { GLTFLoader } from "three/examples/jsm/Addons.js";
+import { Group, Object3D, Object3DEventMap, Quaternion, Vector3 } from "three";
 import { StiffBody } from "./StiffBody.js";
 import { Character } from "./Character.js";
 
+// This class creates and updates the body structure according
+// to Rapier's ragdoll physics.
+
 type RagdollParts = 'head' | 'torso' | 'armUpperRight' | 'armLowerRight' | 'armUpperLeft' | 'armLowerLeft' | 'thighRight' | 'shinRight' | 'thighLeft' | 'shinLeft';
 
-/**
- * Live demo: https://mavon.ie/demos/rapierjs-ragdoll
- */
 export class Ragdoll extends Object3D {
     world: World;
 
@@ -41,35 +40,12 @@ export class Ragdoll extends Object3D {
     };
     private initialBoneWorldQuaternions: Map<string, Quaternion> = new Map();
 
-    constructor(world: World, scene: Scene, loader: GLTFLoader, char: Character, initialSpawn: Vector3) {
+    constructor(world: World, char: Character, initialSpawn: Vector3) {
         super()
         this.world = world
         this.mesh = char.mesh
         // if (this.mesh) {scene.add(this.mesh)}
         this.initialBoneWorldQuaternions = char.initialBoneWorldQuaternions
-
-        // /**
-        //          * Store initial bone orientation from the blender mesh
-        //          * This is very important otherwise your mesh will be twisted
-        //          */
-        // const boneNames = new Set(Object.values(Ragdoll.boneMapping));
-
-        // const traverseAndMapBones = (object: Object3D) => {
-
-        //     // Lets see what we can find in the mesh and match it up with our mapping above
-        //     console.log(object)
-
-        //     if (boneNames.has(object.name)) {
-        //         const quat = new Quaternion();
-        //         object.getWorldQuaternion(quat);
-        //         this.initialBoneWorldQuaternions.set(object.name, quat);
-        //     }
-        //     for (const child of object.children) {
-        //         traverseAndMapBones(child);
-        //     }
-        // };
-
-        // if (this.mesh) {traverseAndMapBones(this.mesh);}
         this.createRagdoll(initialSpawn, char)
     }
 
@@ -211,7 +187,7 @@ export class Ragdoll extends Object3D {
     }
 
     public update(_delta: number) {
-
+    // Update position of mesh to match the bones.
         if (!this.mesh) return
 
         this.mesh.updateMatrixWorld(true);
@@ -265,6 +241,8 @@ export class Ragdoll extends Object3D {
     }
 
     public ownsRigidBody(body: RAPIER.RigidBody | null): boolean {
+    // Given a rapier body returns true if it belongs to the 
+    // current class object. 
         if (!body) return false;
         for (const key of Object.keys(Ragdoll.boneMapping) as RagdollParts[]) {
             if (this[key]?.handle === body.handle) return true;
@@ -273,6 +251,7 @@ export class Ragdoll extends Object3D {
     }
 
     public findClosestBody(point: Vector3): RAPIER.RigidBody | null {
+    // Given a position, returns the closest body of this class object.
         if(!point) return null
         
         let closest: RAPIER.RigidBody | null = null;

@@ -1,7 +1,3 @@
-/**
- * Live demo: https://mavon.ie/demos/rapierjs-ragdoll
- */
-
 import { DRACOLoader, GLTFLoader, OrbitControls} from 'three/examples/jsm/Addons.js';
 import './style.css';
 
@@ -9,7 +5,6 @@ import RAPIER, { World } from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import Stats from 'three/examples/jsm/libs/stats.module.js';
 import { RapierDebugRenderer } from './DebugRenderer';
-import { StiffBody } from './StiffBody';
 import { Character } from './Character';
 import { Ragdoll} from './Ragdoll';
 import { Timer } from 'three';

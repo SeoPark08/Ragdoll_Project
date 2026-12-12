@@ -1,17 +1,16 @@
 import RAPIER, { World } from "@dimforge/rapier3d-compat";
-import { Group, Mesh, MeshNormalMaterial, MeshStandardMaterial, Object3D, Object3DEventMap, Quaternion, Scene, Vector3 } from "three";
-import { DebugEnvironment, GLTFLoader } from "three/examples/jsm/Addons.js";
+import { Group, Object3D, Object3DEventMap, Quaternion, Vector3 } from "three";
 import { Ragdoll } from "./Ragdoll";
 import { Character } from "./Character";
+
+// This class creates and updates the body structure according
+// to Rapier's kinematic physics.
 
 type RagdollParts = 'head' | 'torso' | 'armUpperRight' | 'armLowerRight' | 'armUpperLeft' | 'armLowerLeft' | 'thighRight' | 'shinRight' | 'thighLeft' | 'shinLeft';
 
 export class StiffBody extends Object3D {
     world: World;
-    scene: Scene;
-    loader: GLTFLoader;
     ragdoll!: Ragdoll;
-
 
     head!: RAPIER.RigidBody;
     torso!: RAPIER.RigidBody;
@@ -42,16 +41,12 @@ export class StiffBody extends Object3D {
     };
 
     public initialBoneWorldQuaternions: Map<string, Quaternion> = new Map();
-    // public ragdoll: Ragdoll = new Ragdoll(new World({ x: 0, y: 0, z: 0 }), new Scene(), new GLTFLoader(), this); 
     
-    constructor(world: World, scene: Scene, loader: GLTFLoader, char: Character, initialSpawn: Vector3) {
+    constructor(world: World, char: Character, initialSpawn: Vector3) {
         super()
         this.mesh = char.mesh
-        // if (this.mesh) {scene.add(this.mesh)}
         this.initialBoneWorldQuaternions = char.initialBoneWorldQuaternions
         this.world = world
-        this.scene = scene
-        this.loader = loader
         this.createCharacter(initialSpawn, char)
     }
 
@@ -195,6 +190,8 @@ export class StiffBody extends Object3D {
     }
 
     public ownsRigidBody(body: RAPIER.RigidBody | null): boolean {
+    // Given a rapier body returns true if it belongs to the 
+    // current class object. 
         if (!body) return false;
         for (const key of Object.keys(StiffBody.boneMapping) as RagdollParts[]) {
             if (this[key]?.handle === body.handle) return true;
@@ -203,6 +200,7 @@ export class StiffBody extends Object3D {
     }
 
     public findClosestBody(point: Vector3): RAPIER.RigidBody | null {
+    // Given a position, returns the closest body of this class object.
         if(!point) return null
         
         let closest: RAPIER.RigidBody | null = null;
